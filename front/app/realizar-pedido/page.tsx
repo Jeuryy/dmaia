@@ -2,33 +2,56 @@
 import Link from 'next/link'
 import Orders from '../../components/Orders'
 import { useState } from 'react';
-import {Suspense} from 'react';
-import * as React from 'react';
-import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
+import type { InvoiceDraft } from '../../types/invoice';
+import {LoaderCircle} from 'lucide-react';
+
+const API_URL = 'http://localhost:8080';
 
 const Pedido = () => {
     const [order, setOrder] = useState <string>("");
-    const [open, setOpen] = React.useState(false);
+    const [draft, setDraft] = useState <InvoiceDraft | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error,setError] = useState<string | null>(null);
 
-  const handleOpen = () => {
-    setOpen(true);
-  };
+    const handleContinue = async () => {
+        setIsLoading(true);
+        setError(null);
+    try
+    {
+        const res = await fetch(`${API_URL}/api/drafts`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ text: order })
+        });
+        if (!res.ok) {
+            const errorData = await res.json();
+            setError(errorData.error || 'Error al generar el borrador');
+            return;
+        }
+
+        setDraft(await res.json());
+    } catch {
+        setError('No se pudo crear el borrador. Intenta de nuevo.');
+    } finally{
+        setIsLoading(false);
+    }
+}
 
   const handleClose = () => {
-    setOpen(false);
+    setDraft(null);
   };
 
   const handleConfirm = () => {
-    alert(`Pedido confirmado: ${order}`);
-    setOpen(false);
-    /*Add order to table */
+    alert(`Pedido confirmado`);
+    setDraft(null);
   }
-    //const [openOrder, setOpenOrder] = useState <boolean>(false);
+
   return (
     <div className="flex min-h-screen flex-col items-center p-10 sm:p-24">
         <p className="text-gray-600 font-bold mb-4">Realizar pedido</p>
@@ -37,27 +60,34 @@ const Pedido = () => {
                 className="border border-gray-300 rounded py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-100 md:w-200 max-h-50 min-h-20"
                 value={order} 
                 onChange={(e) => setOrder(e.target.value)}/>
+                {error && <p className="text-red-500 mt-2">{error}</p>}
         <button
-            onClick={handleOpen}
-            className="md:mx-5 bg-primary-color hover:bg-secondary-color text-white font-bold py-2 px-4 rounded cursor-pointer mt-2">Continuar</button>
+            disabled={isLoading || !order.trim()}
+            onClick={handleContinue}
+            className={`md:mx-5 ${isLoading ? 'bg-gray-500' : 'bg-primary-color'} hover:bg-secondary-color text-white font-bold py-2 px-4 rounded cursor-pointer mt-2`}>
+                {isLoading ? <LoaderCircle className="animate-spin" /> : 'Continuar'}
+            </button>
         </div>
 
-<Suspense fallback={<div>Loading...</div>}>
-    <React.Fragment>
       <Dialog
-        open={open}
+        open={draft !==null}
         onClose={handleClose}
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
         role="alertdialog"
       >
         <DialogTitle id="alert-dialog-title">
-          {"Detalles de la factura"}
+          {"Factura borrador"}
         </DialogTitle>
         <DialogContent>
-          <DialogContentText id="alert-dialog-description">
-            {order}
-          </DialogContentText>
+            <p className="mb-2">Cliente: {draft?.clientName}</p>
+            <ul>
+                {draft?.items.map((item, index) => (
+                    <li key={index} className="mb-1">
+                        {item.quantity} {item.description} a RD${item.unitPrice}
+                    </li>
+                ))}
+            </ul>
         </DialogContent>
         <DialogActions>
           <button onClick={handleConfirm} className="mx-5 text-primary-color/50 hover:text-primary-color uppercase text-sm cursor-pointer">
@@ -68,8 +98,6 @@ const Pedido = () => {
           </button>
         </DialogActions>
       </Dialog>
-    </React.Fragment>
-    </Suspense>
 
 
         <div className="mt-10 w-full">
