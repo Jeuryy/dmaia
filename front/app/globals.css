@@ -3,16 +3,19 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --primary-text: #b52e2e;
+  --primary-color: #036AD2;
 }
 
-@theme inline {
+@theme {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-primary-color: #036AD2;
+  --color-secondary-color: #3A26C3;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-
   }
 }
 
