@@ -9,7 +9,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import type { Invoice, InvoiceDraft } from '../../types/invoice';
 import {LoaderCircle} from 'lucide-react';
 
-const API_URL = process.env.NEXT_API_URL ?? 'http://localhost:8080';
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
 
 const fetchInvoices = async (): Promise<Invoice[]> => {
   const res = await fetch(`${API_URL}/api/invoices`);
