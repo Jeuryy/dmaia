@@ -5,7 +5,7 @@ import { extractOrder } from './extract-order';
 import { createInvoice, invoiceSchema, listInvoices, fixInvoice, submitInvoice } from './invoices';
 
 const app = express();
-app.use(cors({ origin: 'http://localhost:3000' }));
+app.use(cors({ origin: 'dmaia-mauve.vercel.app' }));
 app.use(express.json());
 
 app.use(cors({ origin: process.env.FRONTEND_URL ?? 'http://localhost:3000' }));
